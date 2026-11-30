@@ -5,14 +5,38 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   deploy:
     if: github.repository == 'jelleschutter/wie-spaet-ist-zu-spaet' && github.ref == 'refs/heads/main'
-    uses: jelleschutter/ansible-deploy/.github/workflows/deploy.yml@main
-    with:
-      limit: inf-ch-jel1
-      tags: wie-spaet-ist-zu-spaet-deploy
-    secrets: inherit
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+      DEPLOY_REPO: jelleschutter/ansible-deploy
+    steps:
+      - name: Start the deploy in ansible-deploy
+        run: |
+          gh workflow run deploy.yml --repo "$DEPLOY_REPO" --ref main \
+            -f limit=inf-ch-jel1 -f tags=wie-spaet-ist-zu-spaet-deploy
+          sleep 5
+          id=$(gh run list --repo "$DEPLOY_REPO" --workflow deploy.yml \
+            --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "RUN_ID=$id" >> "$GITHUB_ENV"
+          echo "Deploy run: https://github.com/$DEPLOY_REPO/actions/runs/$id"
+
+      - name: Wait for the deploy
+        run: |
+          last=""
+          while true; do
+            read -r status conclusion < <(gh run view "$RUN_ID" --repo "$DEPLOY_REPO" \
+              --json status,conclusion -q '[.status, .conclusion] | @tsv')
+            [ "$status" != "$last" ] && echo "Status: $status" && last="$status"
+            if [ "$status" = completed ]; then
+              echo "Conclusion: $conclusion"
+              [ "$conclusion" = success ]
+              exit
+            fi
+            sleep 15
+          done
