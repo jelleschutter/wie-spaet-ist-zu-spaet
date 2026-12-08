@@ -35,6 +35,7 @@
 	let query = $state('');
 	let locating = $state(false);
 	let locateError = $state('');
+	let fieldEl = $state<HTMLElement>();
 
 	// Read once: the form is torn down while a result is showing, so a search
 	// made in between is picked up when this comes back.
@@ -70,8 +71,11 @@
 		debounceTimer = setTimeout(() => search(query), 150);
 	}
 
-	// The picker is a full-screen sheet and a history entry of its own, so the
-	// system back gesture closes it instead of leaving the page.
+	// On a phone the picker is a full-screen sheet and a history entry of its
+	// own, so the system back gesture closes it instead of leaving the page. With
+	// a mouse it is a dropdown under the field (see app.css) and needs no history.
+	const isDesktop = () => matchMedia('(min-width: 700px) and (hover: hover) and (pointer: fine)').matches;
+
 	function openSheet() {
 		query = '';
 		suggestions = [];
@@ -80,11 +84,21 @@
 		sheetOpen = true;
 		// Focus inside the tap itself, or iOS won't raise the keyboard.
 		inputEl?.focus({ preventScroll: true });
-		pushState(location.href, {});
+		if (!isDesktop()) pushState(location.href, {});
 	}
 
 	function closeSheet() {
-		if (sheetOpen) history.back();
+		if (!sheetOpen) return;
+		if (isDesktop()) {
+			sheetOpen = false;
+			inputEl?.blur();
+		} else {
+			history.back();
+		}
+	}
+
+	function onWindowPointerDown(e: PointerEvent) {
+		if (sheetOpen && isDesktop() && fieldEl && !fieldEl.contains(e.target as Node)) closeSheet();
 	}
 
 	function onPopState() {
@@ -192,9 +206,9 @@
 	}
 </script>
 
-<svelte:window onpopstate={onPopState} />
+<svelte:window onpopstate={onPopState} onpointerdown={onWindowPointerDown} />
 
-<div class="field">
+<div class="field picker" bind:this={fieldEl}>
 	<button type="button" class="station-field" onclick={openSheet} aria-haspopup="dialog">
 		<svg class="sf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 			<circle cx="11" cy="11" r="7"></circle>
@@ -205,7 +219,6 @@
 			<span class="sf-value" class:placeholder={!value}>{value || 'Haltestelle suchen'}</span>
 		</span>
 	</button>
-</div>
 
 <div class="sheet" class:open={sheetOpen} bind:this={sheetEl} role="dialog" aria-modal="true" aria-label="Haltestelle suchen">
 	<div class="sheet-bar">
@@ -289,4 +302,5 @@
 			<p class="sheet-empty">Keine Haltestelle gefunden</p>
 		{/if}
 	</div>
+</div>
 </div>
