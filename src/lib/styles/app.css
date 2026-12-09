@@ -1017,6 +1017,76 @@ input::placeholder {
 		transition: none;
 	}
 }
+
+/* With a mouse the sheet becomes a dropdown: the search input replaces the
+   field in place and the results hang below it. */
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+	.picker {
+		position: relative;
+	}
+	.sheet {
+		position: absolute;
+		inset: 0 0 auto 0;
+		z-index: 20;
+		background: none;
+		transform: none;
+		transition: none;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.sheet.open {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	.sheet-bar {
+		padding: 0;
+		border: 0;
+	}
+	.sheet-back {
+		display: none;
+	}
+	.sheet-input {
+		height: 68px;
+		border-radius: var(--radius);
+		padding-left: 52px;
+		box-shadow: 0 0 0 2px var(--accent);
+		position: relative;
+	}
+	.sheet-input::before {
+		content: '';
+		position: absolute;
+		left: 16px;
+		top: 50%;
+		width: 22px;
+		height: 22px;
+		margin-top: -11px;
+		background: var(--placeholder);
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+	.sheet-input input {
+		font-size: 20px;
+		font-weight: 600;
+	}
+	.sheet-list {
+		margin-top: 6px;
+		max-height: min(420px, 60vh);
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+		padding-bottom: 0;
+	}
+	.sheet-list:empty {
+		display: none;
+	}
+	.sheet-row:hover:not(:disabled) {
+		background: var(--row-selected);
+	}
+	.sheet-row:last-child {
+		border-bottom: 0;
+	}
+}
 @keyframes pulse {
 	to {
 		opacity: 0.3;
