@@ -1087,6 +1087,48 @@ input::placeholder {
 		border-bottom: 0;
 	}
 }
+/* The planned time never wraps. */
+.departure-card .clock {
+	white-space: nowrap;
+}
+
+/* With a mouse the list and detail views are less phone-like: a wider column
+   framed by lines, selectable text, pointer cursors, no press-scale. */
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+	main.app {
+		max-width: 760px;
+		border-inline: 1px solid var(--line);
+		-webkit-user-select: text;
+		user-select: text;
+	}
+	main.app .app-top {
+		padding-top: 24px;
+	}
+	main.app .app-bottom {
+		padding-inline: 24px;
+	}
+	main.screen-result .app-top,
+	main.screen-result .app-scroll {
+		padding-inline: 24px;
+	}
+	main.app button,
+	main.app .departure,
+	main.app .board-row:not(.departure-card) {
+		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	main.app button:disabled {
+		cursor: default;
+	}
+	main.app button:active:not(:disabled) {
+		transform: none;
+	}
+	.board-row:not(.departure-card):hover,
+	.departure:hover {
+		background: var(--row-selected);
+	}
+}
 @keyframes pulse {
 	to {
 		opacity: 0.3;
