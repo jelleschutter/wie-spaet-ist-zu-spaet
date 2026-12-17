@@ -1204,13 +1204,13 @@
 		<div class="stats">
 			<div class="stat">
 				<span class="stat-label">Ø Verspätung</span>
-				<span class="stat-value accent">
+				<span class="stat-value late">
 					{st.delaySeconds != null ? fmtSeconds(st.delaySeconds, true) : '—'}
 				</span>
 			</div>
 			<div class="stat">
 				<span class="stat-label">Sicherer Puffer</span>
-				<span class="stat-value">
+				<span class="stat-value accent">
 					{st.catchBufferSeconds != null ? fmtSeconds(st.catchBufferSeconds) : '—'}
 				</span>
 			</div>
