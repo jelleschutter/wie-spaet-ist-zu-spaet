@@ -11,7 +11,6 @@ const sw = self as unknown as ServiceWorkerGlobalScope;
 // bundle (static/data/, ~200 MB), which is cached lazily as it is used.
 const SHELL_CACHE = `shell-${version}`;
 const DATA_CACHE = 'data-v1';
-const FONT_CACHE = 'fonts-v1';
 
 const dataPrefix = `${base}/data/`;
 const shell = [`${base}/`, ...build, ...files.filter((f) => !f.startsWith(dataPrefix))];
@@ -31,6 +30,8 @@ sw.addEventListener('activate', (event) => {
 		(async () => {
 			for (const key of await caches.keys()) {
 				if (key.startsWith('shell-') && key !== SHELL_CACHE) await caches.delete(key);
+				// Fonts used to come from Google Fonts and were cached here.
+				if (key === 'fonts-v1') await caches.delete(key);
 			}
 			await sw.clients.claim();
 		})()
@@ -50,28 +51,10 @@ async function networkFirst(request: Request, cacheName: string): Promise<Respon
 	}
 }
 
-async function staleWhileRevalidate(request: Request, cacheName: string): Promise<Response> {
-	const cache = await caches.open(cacheName);
-	const cached = await cache.match(request);
-	const refresh = fetch(request)
-		.then((response) => {
-			if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
-			return response;
-		})
-		.catch(() => undefined);
-	return cached ?? (await refresh) ?? Response.error();
-}
-
 sw.addEventListener('fetch', (event) => {
 	const { request } = event;
 	if (request.method !== 'GET') return;
 	const url = new URL(request.url);
-
-	// Google Fonts (stylesheet + font files).
-	if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-		event.respondWith(staleWhileRevalidate(request, FONT_CACHE));
-		return;
-	}
 
 	if (url.origin !== sw.location.origin) return;
 
